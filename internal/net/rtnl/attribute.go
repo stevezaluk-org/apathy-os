@@ -62,6 +62,8 @@ func UnmarshalAttributes(msg netlink.Message, v any, off int) error {
 				value.SetUint(decoder.Uint64())
 			case reflect.String:
 				value.SetString(decoder.String())
+			case reflect.Slice: // TODO: Only supports byte slices
+				value.SetBytes(decoder.Bytes())
 			}
 		}
 	}
