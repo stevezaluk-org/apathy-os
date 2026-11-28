@@ -2,6 +2,7 @@ package link
 
 import (
 	"fmt"
+	"net"
 
 	"github.com/mdlayher/netlink"
 	"github.com/stevezaluk-org/apathy-os/internal/net/rtnl"
@@ -36,6 +37,12 @@ func (service *Service) List() ([]*Link, error) {
 			return nil, err
 		}
 
+		iface, err := net.InterfaceByName(link.Name)
+		if err != nil {
+			return nil, fmt.Errorf("link: Failed to fetch link index: %v", err)
+		}
+
+		link.Index = iface.Index
 		ret = append(ret, link)
 	}
 
