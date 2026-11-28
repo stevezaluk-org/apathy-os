@@ -42,6 +42,22 @@ func (service *Service) List() ([]*Link, error) {
 	return ret, nil
 }
 
+// GetByName Returns a network interface by name
+func (service *Service) GetByName(name string) (*Link, error) {
+	links, err := service.List()
+	if err != nil {
+		return nil, err
+	}
+
+	for _, link := range links {
+		if link.Name == name {
+			return link, nil
+		}
+	}
+
+	return nil, fmt.Errorf("link: Failed to find link under specified name")
+}
+
 // NewLinkService Initializes a new Link service and returns a pointer to it
 func NewLinkService() (*Service, error) {
 	conn, err := netlink.Dial(unix.NETLINK_ROUTE, nil)
