@@ -2,7 +2,7 @@ ARG SEMVER="undefined-docker"
 ARG COMMITSHA="undefined-docker"
 ARG BUILDTIME="undefined-docker"
 
-FROM golang:1.26.1-alpine AS init-build
+FROM golang:1.26.10-alpine AS init-build
 ARG INIT_BUILDFLAGS="-v"
 ARG INIT_LDFLAGS="-s -w"
 ARG SEMVER
