@@ -1,0 +1,55 @@
+package link
+
+import (
+	"fmt"
+
+	"github.com/mdlayher/netlink"
+	"github.com/stevezaluk-org/apathy-os/internal/net/rtnl"
+	"golang.org/x/sys/unix"
+)
+
+// Service Link service for interacting with network interfaces on the machine
+type Service struct {
+	// sock The netlink socket used for configuring network interfaces
+	sock *netlink.Conn
+}
+
+// List Return a list of all network interfaces found on the machine
+func (service *Service) List() ([]*Link, error) {
+	messages, err := service.sock.Execute(
+		netlink.Message{
+			Header: netlink.Header{
+				Type:  unix.RTM_GETLINK,
+				Flags: netlink.Request | netlink.Dump | netlink.Acknowledge,
+			},
+			Data: make([]byte, unix.SizeofNlMsghdr),
+		},
+	)
+	if err != nil {
+		return nil, fmt.Errorf("link: Failed to send netlink message: %v", err)
+	}
+
+	ret := make([]*Link, 0, len(messages))
+	for _, msg := range messages {
+		link := new(Link)
+		if err := rtnl.UnmarshalAttributes(msg, link, 16); err != nil {
+			return nil, err
+		}
+
+		ret = append(ret, link)
+	}
+
+	return ret, nil
+}
+
+// NewLinkService Initializes a new Link service and returns a pointer to it
+func NewLinkService() (*Service, error) {
+	conn, err := netlink.Dial(unix.NETLINK_ROUTE, nil)
+	if err != nil {
+		return nil, fmt.Errorf("link: Failed to dial NETLINK_ROUTE socket")
+	}
+
+	return &Service{
+		sock: conn,
+	}, nil
+}
