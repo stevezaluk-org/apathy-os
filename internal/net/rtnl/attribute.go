@@ -8,8 +8,8 @@ import (
 	"github.com/mdlayher/netlink"
 )
 
-// UnmarshalAttributes Unmarshals a netlink message into a struct containing `nlattr_type` struct tags
-func UnmarshalAttributes(msg netlink.Message, v any, off int) error {
+// collectNlAttrFields Collects all fields of a struct with the `nlattr_type` struct tag set
+func collectNlAttrFields(v any) map[uint16]reflect.StructField {
 	reflected := reflect.TypeOf(v).Elem()
 
 	fields := make(map[uint16]reflect.StructField, 0)
@@ -19,7 +19,7 @@ func UnmarshalAttributes(msg netlink.Message, v any, off int) error {
 		if field.Tag.Get("nlattr_type") != "" {
 			attrType, err := strconv.ParseUint(field.Tag.Get("nlattr_type"), 10, 16)
 			if err != nil {
-				return fmt.Errorf("rtnl/attribute: Failed to cast down nlattr_type (not an int): %v", err)
+				continue // skip `nlattr_type` tags that are not integers
 			}
 
 			// safe cast down thanks to strconv.ParseUint
@@ -27,11 +27,17 @@ func UnmarshalAttributes(msg netlink.Message, v any, off int) error {
 		}
 	}
 
+	return fields
+}
+
+// UnmarshalAttributes Unmarshals a netlink message into a struct containing `nlattr_type` struct tags
+func UnmarshalAttributes(msg netlink.Message, v any, off int) error {
 	decoder, err := netlink.NewAttributeDecoder(msg.Data[off:])
 	if err != nil {
 		return fmt.Errorf("rtnl/attribute: Failed to unmarshal attributes: %v", err)
 	}
 
+	fields := collectNlAttrFields(v)
 	for decoder.Next() {
 		field, ok := fields[decoder.Type()]
 		if ok { // found an attribute tag to marshal
