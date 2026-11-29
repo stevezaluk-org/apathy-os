@@ -31,7 +31,7 @@ func (service *Service) List() ([]*Addr, error) {
 	ret := make([]*Addr, 0)
 	for _, msg := range messages {
 		addr := new(Addr)
-		if err := rtnl.UnmarshalAttributes(msg, addr, 16); err != nil {
+		if err := rtnl.UnmarshalAttributes(msg, addr, unix.SizeofIfAddrmsg); err != nil {
 			return nil, err
 		}
 

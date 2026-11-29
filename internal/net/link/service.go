@@ -33,7 +33,7 @@ func (service *Service) List() ([]*Link, error) {
 	ret := make([]*Link, 0, len(messages))
 	for _, msg := range messages {
 		link := new(Link)
-		if err := rtnl.UnmarshalAttributes(msg, link, 16); err != nil {
+		if err := rtnl.UnmarshalAttributes(msg, link, unix.SizeofIfInfomsg); err != nil {
 			return nil, err
 		}
 
