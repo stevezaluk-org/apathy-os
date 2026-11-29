@@ -1,6 +1,10 @@
 package link
 
-import "fmt"
+import (
+	"fmt"
+
+	"golang.org/x/sys/unix"
+)
 
 // Link Represents a network interface found on the machine
 type Link struct {
@@ -10,6 +14,11 @@ type Link struct {
 	State uint8  `nlattr_type:"16"`
 	Mode  uint8  `nlattr_type:"17"`
 	Index int
+}
+
+// Offset Returns unix.SizeofIfInfomsg
+func (link Link) Offset() int {
+	return unix.SizeofIfInfomsg
 }
 
 // OperatingState Returns a string representing the operating state of the link

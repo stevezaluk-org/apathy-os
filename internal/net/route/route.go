@@ -1,6 +1,10 @@
 package route
 
-import "fmt"
+import (
+	"fmt"
+
+	"golang.org/x/sys/unix"
+)
 
 type Route struct {
 	Src      []byte `nlattr_type:"7"`
@@ -10,6 +14,10 @@ type Route struct {
 	Table    uint32 `nlattr_type:"15"`
 
 	OutputInterface uint32 `nlattr_type:"4"`
+}
+
+func (route Route) Offset() int {
+	return unix.SizeofRtMsg
 }
 
 func (route *Route) String() string {
