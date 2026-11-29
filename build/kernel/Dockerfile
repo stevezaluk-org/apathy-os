@@ -14,10 +14,13 @@ ADD https://codeload.github.com/torvalds/linux/tar.gz/refs/tags/v$LINUX_VER /bui
 RUN tar -xvf linux.tar.gz -C . --strip-components=1 && rm linux.tar.gz
 
 # Doing an entire build here probs wont make sense long term but it will do for now
-COPY ./config.default ./.config
+COPY ./fragments /build/fragments
 
-# merge old config with paramters introduced in newer versions
-RUN make olddefconfig
+# generate a default, and patch it with our fragments
+RUN make defconfig && \
+    scripts/kconfig/merge_config.sh -m .config fragments/*.fragment && \
+    make olddefconfig
+
 RUN make -j $(nproc)
 
 FROM scratch
