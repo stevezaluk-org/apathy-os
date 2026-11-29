@@ -35,6 +35,11 @@ func (service *Service) List() ([]*Addr, error) {
 			return nil, err
 		}
 
+		// Always skip addrs with no name (we only care about addresses associated with a link)
+		if addr.Name == "" {
+			continue
+		}
+
 		ret = append(ret, addr)
 	}
 
