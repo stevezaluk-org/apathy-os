@@ -8,7 +8,7 @@
     "--login-program=/usr/bin/login",
     "--keep-baud",
     "115200,57600,38400,9600",
-    "ttyS0",
+    "tty0",
     "ansi"
   ],
   "env":["PS1=(debug) [$PWD] $"],

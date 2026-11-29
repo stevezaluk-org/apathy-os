@@ -1,0 +1,6 @@
+# Linux kernel config fragment
+# Description: All crypto/compression related configuration options
+
+# Compression
+CONFIG_CRYPTO_LZ4=y
+CONFIG_CRYPTO_LZ4HC=y

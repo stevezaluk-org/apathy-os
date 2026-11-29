@@ -1,4 +1,4 @@
-ARG BOOT_ARGS="debug console=ttyS0 rdinit=/usr/sbin/init"
+ARG BOOT_ARGS="debug console=tty0 rdinit=/usr/sbin/init"
 ARG LINUX_VER="6.19"
 
 FROM ghcr.io/stevezaluk-org/apathy-os/kernel:$LINUX_VER AS kernel-build

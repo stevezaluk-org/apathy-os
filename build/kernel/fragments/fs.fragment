@@ -1,0 +1,8 @@
+# Linux kernel config fragment
+# Description: All filesystem related configuration options
+
+# Filesystems
+CONFIG_OVERLAY_FS=y
+CONFIG_SQUASHFS=y
+CONFIG_SQUASHFS_XATTR=y
+CONFIG_SQUASHFS_LZ4=y
