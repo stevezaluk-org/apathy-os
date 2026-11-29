@@ -13,9 +13,7 @@ func collectNlAttrFields(v any) map[uint16]reflect.StructField {
 	reflected := reflect.TypeOf(v).Elem()
 
 	fields := make(map[uint16]reflect.StructField, 0)
-	for i := range reflected.NumField() {
-		field := reflected.Field(i)
-
+	for _, field := range reflect.VisibleFields(reflected) {
 		if field.Tag.Get("nlattr_type") != "" {
 			attrType, err := strconv.ParseUint(field.Tag.Get("nlattr_type"), 10, 16)
 			if err != nil {
