@@ -83,8 +83,13 @@ func (service *Service) Get(index int) (*Link, error) {
 }
 
 // NewLinkService Initializes a new Link service and returns a pointer to it
-func NewLinkService(conn *rtnl.Client) *Service {
+func NewLinkService() (*Service, error) {
+	conn, err := rtnl.NewClient()
+	if err != nil {
+		return nil, fmt.Errorf("link: Failed to initialize netlink socket: %v", err)
+	}
+
 	return &Service{
 		conn: conn,
-	}
+	}, nil
 }

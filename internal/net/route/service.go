@@ -32,8 +32,13 @@ func (service *Service) List() ([]*Route, error) {
 	return routes, nil
 }
 
-func NewRouteService(conn *rtnl.Client) *Service {
+func NewRouteService() (*Service, error) {
+	conn, err := rtnl.NewClient()
+	if err != nil {
+		return nil, fmt.Errorf("route: Failed to initialize netlink socket: %v", err)
+	}
+
 	return &Service{
 		conn: conn,
-	}
+	}, nil
 }

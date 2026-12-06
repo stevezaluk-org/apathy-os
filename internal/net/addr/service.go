@@ -34,8 +34,13 @@ func (service *Service) List() ([]*Addr, error) {
 	return addrs, nil
 }
 
-func NewAddrService(conn *rtnl.Client) *Service {
+func NewAddrService() (*Service, error) {
+	conn, err := rtnl.NewClient()
+	if err != nil {
+		return nil, fmt.Errorf("addr: Failed to initialize network socket: %v", err)
+	}
+
 	return &Service{
 		conn: conn,
-	}
+	}, nil
 }

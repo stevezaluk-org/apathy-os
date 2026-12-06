@@ -7,7 +7,6 @@ import (
 	"github.com/stevezaluk-org/apathy-os/internal/net/addr"
 	"github.com/stevezaluk-org/apathy-os/internal/net/link"
 	"github.com/stevezaluk-org/apathy-os/internal/net/route"
-	"github.com/stevezaluk-org/apathy-os/internal/net/rtnl"
 )
 
 // Client Netlink client that allows you to perform high level operations on various netlink resources
@@ -44,14 +43,26 @@ func (client *Client) InitializeAll(nic []*NetworkInterface) error {
 }
 
 func New() (*Client, error) {
-	conn, err := rtnl.NewClient()
+	// Each service needs to be initialize separately here since each dials its own netlink socket
+	// Having these share a socket fucks up netlink message sequencing
+	linkService, err := link.NewLinkService()
+	if err != nil {
+		return nil, err
+	}
+
+	addrService, err := addr.NewAddrService()
+	if err != nil {
+		return nil, err
+	}
+
+	routeService, err := route.NewRouteService()
 	if err != nil {
 		return nil, err
 	}
 
 	return &Client{
-		LinkService:  link.NewLinkService(conn),
-		AddrService:  addr.NewAddrService(conn),
-		RouteService: route.NewRouteService(conn),
+		LinkService:  linkService,
+		AddrService:  addrService,
+		RouteService: routeService,
 	}, nil
 }
