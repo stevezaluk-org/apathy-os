@@ -82,6 +82,22 @@ func (service *Service) Get(index int) (*Link, error) {
 	return ret, nil
 }
 
+// GetByName Return a single link by its name
+func (service *Service) GetByName(name string) (*Link, error) {
+	links, err := service.List()
+	if err != nil {
+		return nil, err
+	}
+
+	for _, link := range links {
+		if link.Attributes.Name == name {
+			return link, nil
+		}
+	}
+
+	return nil, fmt.Errorf("link: Failed to fetch link with name %s: %v", name, err)
+}
+
 // NewLinkService Initializes a new Link service and returns a pointer to it
 func NewLinkService() (*Service, error) {
 	conn, err := rtnl.NewClient()
