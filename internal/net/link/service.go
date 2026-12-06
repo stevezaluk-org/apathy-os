@@ -83,13 +83,8 @@ func (service *Service) Get(index int) (*Link, error) {
 }
 
 // NewLinkService Initializes a new Link service and returns a pointer to it
-func NewLinkService() (*Service, error) {
-	conn, err := rtnl.NewClient()
-	if err != nil {
-		return nil, err
-	}
-
+func NewLinkService(conn *rtnl.Client) *Service {
 	return &Service{
 		conn: conn,
-	}, nil
+	}
 }

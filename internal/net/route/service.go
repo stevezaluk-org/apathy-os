@@ -32,13 +32,8 @@ func (service *Service) List() ([]*Route, error) {
 	return routes, nil
 }
 
-func NewRouteService() (*Service, error) {
-	conn, err := rtnl.NewClient()
-	if err != nil {
-		return nil, err
-	}
-
+func NewRouteService(conn *rtnl.Client) *Service {
 	return &Service{
 		conn: conn,
-	}, nil
+	}
 }

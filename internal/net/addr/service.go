@@ -34,13 +34,8 @@ func (service *Service) List() ([]*Addr, error) {
 	return addrs, nil
 }
 
-func NewAddrService() (*Service, error) {
-	conn, err := rtnl.NewClient()
-	if err != nil {
-		return nil, err
-	}
-
+func NewAddrService(conn *rtnl.Client) *Service {
 	return &Service{
 		conn: conn,
-	}, nil
+	}
 }
