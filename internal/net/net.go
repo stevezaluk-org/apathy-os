@@ -2,6 +2,8 @@ package net
 
 import (
 	"fmt"
+	"log/slog"
+	"net"
 
 	"github.com/stevezaluk-org/apathy-os/internal/machinery/task"
 	"github.com/stevezaluk-org/apathy-os/internal/net/addr"
@@ -21,13 +23,23 @@ type Client struct {
 // that it can be used. It is important that errors returned here do not prevent the system from booting, as
 // diagnosing a failure would be near impossible
 func (client *Client) InitializeNIC(nic *NetworkInterface) error {
+	slog.Info("get link")
 	link, err := client.LinkService.GetByName(nic.Name)
 	if err != nil {
 		return fmt.Errorf("net/nic: Failed to find nic with name %s: %v", nic.Name, err)
 	}
 
+	slog.Info("link up")
 	if err := client.LinkService.Up(link.Index); err != nil {
 		return fmt.Errorf("net/nic: Failed to bring up link with name %s (index: %d): %v", nic.Name, link.Index, err)
+	}
+
+	addr := net.ParseIP(nic.Address)
+	brd := net.ParseIP(nic.Broadcast)
+
+	slog.Info("assing addr")
+	if err := client.AddrService.AssignAddress(addr, brd, link.Index); err != nil {
+		slog.Error("net/nic: Failed to assign IP address to NIC", "name", nic.Name, "idx", link.Index, "addr", addr, "err", err)
 	}
 
 	return nil

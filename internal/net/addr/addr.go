@@ -50,3 +50,24 @@ func (addr *Addr) Unmarshal(msg netlink.Message) error {
 
 	return nil
 }
+
+func (addr *Addr) Marshal() ([]byte, error) {
+	buf := make([]byte, unix.SizeofIfAddrmsg)
+
+	buf[0] = addr.Family
+	buf[1] = addr.PrefixLen
+	buf[2] = addr.Flags
+	buf[3] = addr.Scope
+	binary.NativeEndian.PutUint32(buf[4:8], uint32(addr.Index))
+
+	if addr.Attributes != nil {
+		attrs, err := rtnl.MarshalAttributes(addr.Attributes)
+		if err != nil {
+			return nil, err
+		}
+
+		buf = append(buf, attrs...) // TODO: may need padding here
+	}
+
+	return buf, nil
+}

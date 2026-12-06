@@ -2,6 +2,7 @@ package addr
 
 import (
 	"fmt"
+	"net"
 
 	"github.com/mdlayher/netlink"
 	"github.com/stevezaluk-org/apathy-os/internal/net/rtnl"
@@ -32,6 +33,32 @@ func (service *Service) List() ([]*Addr, error) {
 	}
 
 	return addrs, nil
+}
+
+// AssignAddress Assigns an IP address to the link specified at the index provided in its last argument. A prefix length of 24 is hardcoded here.
+func (service *Service) AssignAddress(ip net.IP, brd net.IP, index uint32) error {
+	req := &Addr{
+		Family:    unix.AF_INET,
+		PrefixLen: 24, // TODO: bad needs to be externalized or detected
+		Scope:     unix.RT_SCOPE_UNIVERSE,
+		Index:     index,
+		Attributes: &Attributes{
+			Address:   ip.To4(),
+			Broadcast: brd.To4(),
+		},
+	}
+
+	data, err := req.Marshal()
+	if err != nil {
+		return fmt.Errorf("addr: Failed to marshal addr.Addr: %v", err)
+	}
+
+	_, err = service.conn.Execute(unix.RTM_NEWADDR, netlink.Acknowledge|netlink.Request|netlink.Create, data)
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
 func NewAddrService() (*Service, error) {
