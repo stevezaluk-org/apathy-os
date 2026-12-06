@@ -38,7 +38,7 @@ func (service *Service) Up(index uint32) error {
 
 // List Return a list of all network interfaces found on the machine
 func (service *Service) List() ([]*Link, error) {
-	messages, err := service.conn.Execute(unix.RTM_GETLINK, netlink.Acknowledge|netlink.Request|netlink.Dump, make([]byte, unix.SizeofIfInfomsg))
+	messages, err := service.conn.Execute(unix.RTM_GETLINK, netlink.Request|netlink.Dump, make([]byte, unix.SizeofIfInfomsg))
 	if err != nil {
 		return nil, fmt.Errorf("link: Failed to list links: %v", err)
 	}
@@ -69,7 +69,7 @@ func (service *Service) Get(index int) (*Link, error) {
 		return nil, fmt.Errorf("link: Failed to marshal netlink message; %v", err)
 	}
 
-	messages, err := service.conn.Execute(unix.RTM_GETLINK, netlink.Acknowledge|netlink.Request, data.Data)
+	messages, err := service.conn.Execute(unix.RTM_GETLINK, netlink.Request, data.Data)
 	if err != nil {
 		return nil, fmt.Errorf("link: Failed to fetch link: %v", err)
 	}
