@@ -47,6 +47,7 @@ func NewRootCmd() *cobra.Command {
 		Run: func(cmd *cobra.Command, args []string) {
 			log.Println("Version: ", version.String())
 
+			// TODO: Nothing here is actually printing errors and it is leading to confusion on failures
 			earlyConfig, err := manifest.Read(viper.GetString("manifest"))
 			if err != nil {
 				log.Fatalf("got fatal error triyng to read early boot config: %v", err)

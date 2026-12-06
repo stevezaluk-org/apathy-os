@@ -7,6 +7,7 @@ import (
 	"github.com/stevezaluk-org/apathy-os/internal/manifest/env"
 	"github.com/stevezaluk-org/apathy-os/internal/mount/filesystem"
 	"github.com/stevezaluk-org/apathy-os/internal/mount/overlay"
+	"github.com/stevezaluk-org/apathy-os/internal/net"
 )
 
 // Runner Handles actually processing a config file and executing its required steps
@@ -21,6 +22,7 @@ func (runner *Runner) Go() error {
 		"env_count", len(runner.config.Envs),
 		"fs_count", len(runner.config.Mounts),
 		"overlay_count", len(runner.config.Overlays),
+		"nic_count", len(runner.config.NIC),
 	)
 
 	slog.Info("starting environment variables")
@@ -36,6 +38,17 @@ func (runner *Runner) Go() error {
 	slog.Info("mounting overlays")
 	if err := overlay.MountAll(runner.config.Overlays); err != nil {
 		return err
+	}
+
+	// TODO: boo ugly, needs refactor
+	client, err := net.New()
+	if err != nil {
+		return err
+	}
+
+	slog.Info("initializing network interfaces")
+	if err := client.InitializeAll(runner.config.NIC); err != nil {
+		slog.Error("Initialization failed", "err", err)
 	}
 
 	return nil
