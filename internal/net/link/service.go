@@ -57,6 +57,31 @@ func (service *Service) List() ([]*Link, error) {
 	return links, nil
 }
 
+// Get Fetch an individual link by index
+func (service *Service) Get(index int) (*Link, error) {
+	req := &Link{
+		Family: unix.AF_UNSPEC,
+		Index:  uint32(index),
+	}
+
+	data, err := req.Marshal()
+	if err != nil {
+		return nil, fmt.Errorf("link: Failed to marshal netlink message; %v", err)
+	}
+
+	messages, err := service.conn.Execute(unix.RTM_GETLINK, netlink.Acknowledge|netlink.Request, data.Data)
+	if err != nil {
+		return nil, fmt.Errorf("link: Failed to fetch link: %v", err)
+	}
+
+	ret := new(Link)
+	if err := ret.Unmarshal(messages[0]); err != nil {
+		return nil, fmt.Errorf("link: Failed to unmarshal link: %v", err)
+	}
+
+	return ret, nil
+}
+
 // NewLinkService Initializes a new Link service and returns a pointer to it
 func NewLinkService() (*Service, error) {
 	conn, err := rtnl.NewClient()
