@@ -21,13 +21,13 @@ type Client struct {
 // that it can be used. It is important that errors returned here do not prevent the system from booting, as
 // diagnosing a failure would be near impossible
 func (client *Client) InitializeNIC(nic *NetworkInterface) error {
-	link, err := client.LinkService.Get(nic.Index)
+	link, err := client.LinkService.GetByName(nic.Name)
 	if err != nil {
-		return fmt.Errorf("net/nic: Failed to find nic with index %d: %v", nic.Index, err)
+		return fmt.Errorf("net/nic: Failed to find nic with name %s: %v", nic.Name, err)
 	}
 
 	if err := client.LinkService.Up(link.Index); err != nil {
-		return fmt.Errorf("net/nic: Failed to bring up link with index %d: %v", link.Index, err)
+		return fmt.Errorf("net/nic: Failed to bring up link with name %s (index: %d): %v", nic.Name, link.Index, err)
 	}
 
 	return nil
