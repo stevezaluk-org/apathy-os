@@ -68,3 +68,43 @@ func UnmarshalAttributes(msg netlink.Message, v any, off int) error {
 
 	return nil
 }
+
+// MarshalAttributes Encodes the attributes provided in v into a byte slice and returns it
+func MarshalAttributes(v any) ([]byte, error) {
+	encoder := netlink.NewAttributeEncoder()
+	fields := collectNlAttrFields(v)
+
+	for typ, field := range fields {
+		value := reflect.ValueOf(v).Elem().FieldByName(field.Name)
+
+		switch field.Type.Kind() {
+		case reflect.Int8:
+			encoder.Int8(typ, int8(value.Int()))
+		case reflect.Int16:
+			encoder.Int16(typ, int16(value.Int()))
+		case reflect.Int32:
+			encoder.Int32(typ, int32(value.Int()))
+		case reflect.Int64:
+			encoder.Int64(typ, int64(value.Int()))
+		case reflect.Uint8:
+			encoder.Uint8(typ, uint8(value.Uint()))
+		case reflect.Uint16:
+			encoder.Uint16(typ, uint16(value.Uint()))
+		case reflect.Uint32:
+			encoder.Uint32(typ, uint32(value.Uint()))
+		case reflect.Uint64:
+			encoder.Uint64(typ, uint64(value.Uint()))
+		case reflect.String:
+			encoder.String(typ, value.String())
+		case reflect.Slice: // TODO: Only supports byte slices
+			encoder.Bytes(typ, value.Bytes())
+		}
+	}
+
+	ret, err := encoder.Encode()
+	if err != nil {
+		return nil, fmt.Errorf("rtnl/attribute: Failed to marshal attributes: %v", err)
+	}
+
+	return ret, nil
+}
