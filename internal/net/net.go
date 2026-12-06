@@ -42,6 +42,13 @@ func (client *Client) InitializeNIC(nic *NetworkInterface) error {
 		slog.Error("net/nic: Failed to assign IP address to NIC", "name", nic.Name, "idx", link.Index, "addr", addr, "err", err)
 	}
 
+	gw := net.ParseIP(nic.Gateway)
+
+	slog.Info("assign default route")
+	if err := client.RouteService.DefaultRoute(gw, link.Index); err != nil {
+		slog.Error("net/nic: Failed to create default route", "name", nic.Name, "gw", nic.Gateway, "idx", link.Index, "err", err)
+	}
+
 	return nil
 }
 

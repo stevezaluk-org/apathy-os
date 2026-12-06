@@ -64,3 +64,29 @@ func (route *Route) Unmarshal(msg netlink.Message) error {
 
 	return nil
 }
+
+// Marshal
+func (route *Route) Marshal() ([]byte, error) {
+	buf := make([]byte, unix.SizeofRtMsg)
+
+	buf[0] = route.Family
+	buf[1] = route.DstLen
+	buf[2] = route.SrcLen
+	buf[3] = route.Tos
+	buf[4] = route.Table
+	buf[5] = route.Protocol
+	buf[6] = route.Scope
+	buf[7] = route.Type
+	binary.NativeEndian.PutUint32(buf[8:12], route.Flags)
+
+	if route.Attributes != nil {
+		attr, err := rtnl.MarshalAttributes(route.Attributes)
+		if err != nil {
+			return nil, err
+		}
+
+		buf = append(buf, attr...) // TODO: May need actual padding here
+	}
+
+	return buf, nil
+}
