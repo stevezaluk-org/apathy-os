@@ -48,7 +48,7 @@ func (runner *Runner) Go() error {
 
 	slog.Info("initializing network interfaces")
 	if err := client.InitializeAll(runner.config.NIC); err != nil {
-		slog.Error("Initialization failed", "err", err)
+		return err
 	}
 
 	return nil
