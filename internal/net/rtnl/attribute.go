@@ -97,6 +97,9 @@ func MarshalAttributes(v any) ([]byte, error) {
 		case reflect.String:
 			encoder.String(typ, value.String())
 		case reflect.Slice: // TODO: Only supports byte slices
+			if value.Len() == 0 {
+				continue // Skip empty slices as this can screw up ordering
+			}
 			encoder.Bytes(typ, value.Bytes())
 		}
 	}
