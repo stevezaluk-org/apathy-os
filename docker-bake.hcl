@@ -25,7 +25,7 @@ variable "TARGET" {
 
 // BOOT_ARGS The boot arguments to bake into the UKI when generating an image
 variable "BOOT_ARGS" {
-  default = "debug console=tty0 rdinit=/usr/sbin/init"
+  default = "debug drm.panic_screen=kmsg console=tty0 rdinit=/usr/sbin/init"
 }
 
 // CROSSTOOLS_VER The version of crosstool-ng to use for building the toolchain
