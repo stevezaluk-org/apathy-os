@@ -1,0 +1,57 @@
+package net
+
+import (
+	"fmt"
+
+	"github.com/stevezaluk-org/apathy-os/internal/machinery/task"
+	"github.com/stevezaluk-org/apathy-os/internal/net/addr"
+	"github.com/stevezaluk-org/apathy-os/internal/net/link"
+	"github.com/stevezaluk-org/apathy-os/internal/net/route"
+	"github.com/stevezaluk-org/apathy-os/internal/net/rtnl"
+)
+
+// Client Netlink client that allows you to perform high level operations on various netlink resources
+type Client struct {
+	LinkService  *link.Service
+	AddrService  *addr.Service
+	RouteService *route.Service
+}
+
+// InitializeNIC Performs high level network initialization for a network card. This includes assigning it an
+// IP address (either statically or from DHCP), creating its default route, and bringing the interface up so
+// that it can be used. It is important that errors returned here do not prevent the system from booting, as
+// diagnosing a failure would be near impossible
+func (client *Client) InitializeNIC(nic *NetworkInterface) error {
+	link, err := client.LinkService.Get(nic.Index)
+	if err != nil {
+		return fmt.Errorf("net/nic: Failed to find nic with index %d: %v", nic.Index, err)
+	}
+
+	if err := client.LinkService.Up(link.Index); err != nil {
+		return fmt.Errorf("net/nic: Failed to bring up link with index %d: %v", link.Index, err)
+	}
+
+	return nil
+}
+
+// InitializeAll Calls client.InitializeAll across a slice of NetworkInterface structs
+func (client *Client) InitializeAll(nic []*NetworkInterface) error {
+	if err := task.New(nic).PrioritizedWait(client.InitializeNIC); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func New() (*Client, error) {
+	conn, err := rtnl.NewClient()
+	if err != nil {
+		return nil, err
+	}
+
+	return &Client{
+		LinkService:  link.NewLinkService(conn),
+		AddrService:  addr.NewAddrService(conn),
+		RouteService: route.NewRouteService(conn),
+	}, nil
+}
