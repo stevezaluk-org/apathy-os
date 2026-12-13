@@ -8,6 +8,7 @@ import (
 	"github.com/stevezaluk-org/apathy-os/internal/manifest/env"
 	"github.com/stevezaluk-org/apathy-os/internal/mount"
 	"github.com/stevezaluk-org/apathy-os/internal/mount/overlay"
+	"github.com/stevezaluk-org/apathy-os/internal/net"
 )
 
 // Manifest An abstraction of a manifest file
@@ -21,6 +22,9 @@ type Manifest struct {
 
 	// Overlays Overlay mounts that should be created
 	Overlays []*overlay.Overlay `yaml:"overlays" json:"overlays"`
+
+	// NIC The network interfaces that should be configured
+	NIC []*net.NetworkInterface `yaml:"network" json:"network"`
 }
 
 // Read Reads a manifest config file at the specified Unix path, unmarshalls it into Config, and returns a pointer to it
@@ -30,7 +34,6 @@ func Read(path string) (*Manifest, error) {
 	}
 
 	manifestFile := new(Manifest)
-
 	contents, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err

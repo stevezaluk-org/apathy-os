@@ -1,6 +1,8 @@
 package runner
 
 import (
+	"log/slog"
+
 	"github.com/stevezaluk-org/apathy-os/internal/manifest"
 	"github.com/stevezaluk-org/apathy-os/internal/manifest/env"
 	"github.com/stevezaluk-org/apathy-os/internal/mount/filesystem"
@@ -15,14 +17,24 @@ type Runner struct {
 
 // Go Start the runner and process the manifest config
 func (runner *Runner) Go() error {
+	slog.Info("starting system configuration",
+		"env_count", len(runner.config.Envs),
+		"fs_count", len(runner.config.Mounts),
+		"overlay_count", len(runner.config.Overlays),
+		"nic_count", len(runner.config.NIC),
+	)
+
+	slog.Info("starting environment variables")
 	if err := env.SetAll(runner.config.Envs); err != nil {
 		return err
 	}
 
+	slog.Info("mounting filesystems")
 	if err := filesystem.MountAll(runner.config.Mounts); err != nil {
 		return err
 	}
 
+	slog.Info("mounting overlays")
 	if err := overlay.MountAll(runner.config.Overlays); err != nil {
 		return err
 	}

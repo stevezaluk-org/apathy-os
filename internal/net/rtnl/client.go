@@ -1,0 +1,46 @@
+package rtnl
+
+import (
+	"fmt"
+
+	"github.com/mdlayher/netlink"
+	"golang.org/x/sys/unix"
+)
+
+// Client General netlink client used by all resource specific services
+type Client struct {
+	conn *netlink.Conn
+}
+
+// Execute Executes a single netlink message and returns its response. If an empty byte slice is provided in `data` then at least the size of a netlink
+// message header is allocated for the request
+func (client *Client) Execute(headerType netlink.HeaderType, flags netlink.HeaderFlags, data []byte) ([]netlink.Message, error) {
+	if len(data) == 0 || data == nil {
+		data = make([]byte, unix.SizeofNlMsghdr)
+	}
+
+	msg := netlink.Message{
+		Header: netlink.Header{
+			Type:  headerType,
+			Flags: flags,
+		},
+		Data: data,
+	}
+
+	messages, err := client.conn.Execute(msg)
+	if err != nil {
+		return nil, fmt.Errorf("rtnl: Failed to send netlink message: %v", err)
+	}
+
+	return messages, nil
+}
+
+// NewClient Initializes a new netlink client and returns a pointer to it
+func NewClient() (*Client, error) {
+	conn, err := netlink.Dial(unix.NETLINK_ROUTE, nil)
+	if err != nil {
+		return nil, fmt.Errorf("rtnl: Failed to dial netlink socket: %v", err)
+	}
+
+	return &Client{conn}, nil
+}
