@@ -9,6 +9,7 @@ import (
 	"golang.org/x/sys/unix"
 )
 
+// Route Represents a route netlink message
 type Route struct {
 	Family   uint8
 	DstLen   uint8
@@ -23,6 +24,7 @@ type Route struct {
 	Attributes *Attributes
 }
 
+// Attributes Represents netlink attributes for a route
 type Attributes struct {
 	Src      []byte `nlattr_type:"7"`
 	Dest     []byte `nlattr_type:"1"`
@@ -33,16 +35,18 @@ type Attributes struct {
 	OutputInterface uint32 `nlattr_type:"4"`
 }
 
+// Offset Used by rtnl.UnmarshalAttributes to determine the byte offset at which netlink attributes begin
 func (route *Route) Offset() int {
 	return unix.SizeofRtMsg
 }
 
+// String Returns the string representation of an address message
 func (route *Route) String() string {
 	return fmt.Sprintf("%v -> %v (gw: %v) (ifidx: %d) (table: %d)",
 		route.Attributes.Src, route.Attributes.Dest, route.Attributes.Gateway, route.Attributes.OutputInterface, route.Table)
 }
 
-// Unmarshal
+// Unmarshal Unmarshals an address message and its attributes
 func (route *Route) Unmarshal(msg netlink.Message) error {
 	if route.Attributes == nil {
 		route.Attributes = new(Attributes)
@@ -65,7 +69,7 @@ func (route *Route) Unmarshal(msg netlink.Message) error {
 	return nil
 }
 
-// Marshal
+// Marshal Marshal's an address message and its attributes to bytes
 func (route *Route) Marshal() ([]byte, error) {
 	buf := make([]byte, unix.SizeofRtMsg)
 

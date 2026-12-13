@@ -61,6 +61,7 @@ func (service *Service) AssignAddress(ip net.IP, brd net.IP, index uint32) error
 	return nil
 }
 
+// NewAddrService Initializes a new AddrService and returns a pointer to it
 func NewAddrService() (*Service, error) {
 	conn, err := rtnl.NewClient()
 	if err != nil {

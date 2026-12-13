@@ -7,10 +7,13 @@ import (
 	"golang.org/x/sys/unix"
 )
 
+// Client General netlink client used by all resource specific services
 type Client struct {
 	conn *netlink.Conn
 }
 
+// Execute Executes a single netlink message and returns its response. If an empty byte slice is provided in `data` then at least the size of a netlink
+// message header is allocated for the request
 func (client *Client) Execute(headerType netlink.HeaderType, flags netlink.HeaderFlags, data []byte) ([]netlink.Message, error) {
 	if len(data) == 0 || data == nil {
 		data = make([]byte, unix.SizeofNlMsghdr)

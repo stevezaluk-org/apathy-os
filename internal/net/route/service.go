@@ -10,10 +10,12 @@ import (
 	"golang.org/x/sys/unix"
 )
 
+// Service Represents an netlink route service
 type Service struct {
 	conn *rtnl.Client
 }
 
+// List Return all routes available via Netlink
 func (service *Service) List() ([]*Route, error) {
 	messages, err := service.conn.Execute(unix.RTM_GETROUTE, netlink.Acknowledge|netlink.Request|netlink.Dump, make([]byte, unix.SizeofIfAddrmsg))
 	if err != nil {
@@ -63,6 +65,7 @@ func (service *Service) DefaultRoute(gateway net.IP, index uint32) error {
 	return nil
 }
 
+// NewRouteService Initializes a new route service and returns a pointer to it
 func NewRouteService() (*Service, error) {
 	conn, err := rtnl.NewClient()
 	if err != nil {

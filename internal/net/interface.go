@@ -10,6 +10,7 @@ type NetworkInterface struct {
 	Priority int `json:"priority" yaml:"priority"`
 }
 
+// PriorityGate Returns the priority gate for a given task
 func (networkInterface *NetworkInterface) PriorityGate() int {
 	return networkInterface.Priority
 }

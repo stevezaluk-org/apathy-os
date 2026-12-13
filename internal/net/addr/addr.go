@@ -9,6 +9,7 @@ import (
 	"golang.org/x/sys/unix"
 )
 
+// Addr Represents an Address netlink message
 type Addr struct {
 	Family    uint8
 	PrefixLen uint8
@@ -19,20 +20,24 @@ type Addr struct {
 	Attributes *Attributes
 }
 
+// Attributes Represents address netlink attributes
 type Attributes struct {
 	Name      string `nlattr_type:"3"`
 	Address   []byte `nlattr_type:"2"`
 	Broadcast []byte `nlattr_type:"4"`
 }
 
+// Offset Used by rtnl.UnmarshalAttributes to determine the byte offset at which netlink attributes begin
 func (addr *Addr) Offset() int {
 	return unix.SizeofIfAddrmsg
 }
 
+// String Returns the string represnetation of an address
 func (addr *Addr) String() string {
 	return fmt.Sprintf("%s (brd: %v) (addr: %v)", addr.Attributes.Name, addr.Attributes.Broadcast, addr.Attributes.Address)
 }
 
+// Unmarshal Unmarshals a netlink message into an instance of addr.Addr
 func (addr *Addr) Unmarshal(msg netlink.Message) error {
 	if addr.Attributes == nil {
 		addr.Attributes = new(Attributes)
@@ -51,6 +56,7 @@ func (addr *Addr) Unmarshal(msg netlink.Message) error {
 	return nil
 }
 
+// Marshal Converts an address netlink message (and its attributes) into bytes
 func (addr *Addr) Marshal() ([]byte, error) {
 	buf := make([]byte, unix.SizeofIfAddrmsg)
 

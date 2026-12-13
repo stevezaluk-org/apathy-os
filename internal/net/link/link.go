@@ -18,7 +18,7 @@ type Attributes struct {
 	Mode  uint8  `nlattr_type:"17"`
 }
 
-// Link Represents a network interface found on the machine
+// Link Represents a link netlink message
 type Link struct {
 	Family uint8
 	Pad    uint8
