@@ -3,6 +3,7 @@ package rootcmd
 import (
 	"github.com/spf13/cobra"
 	"github.com/stevezaluk-org/apathy-os/internal/cmd/netd/factory"
+	"github.com/stevezaluk-org/apathy-os/internal/cmd/netd/initcmd"
 	"github.com/stevezaluk-org/apathy-os/internal/machinery/cmdutil/versioncmd"
 )
 
@@ -19,6 +20,7 @@ func NewRootCmd(factory *factory.Factory) *cobra.Command {
 	}
 
 	versioncmd.NewVersionCmd(cmd)
+	cmd.AddCommand(initcmd.NewInitCmd(factory))
 
 	return cmd
 }
