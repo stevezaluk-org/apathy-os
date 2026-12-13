@@ -4,7 +4,6 @@ import (
 	"encoding/binary"
 	"fmt"
 
-	"github.com/mdlayher/netlink"
 	"github.com/stevezaluk-org/apathy-os/internal/net/rtnl"
 	"golang.org/x/sys/unix"
 )
@@ -47,22 +46,22 @@ func (route *Route) String() string {
 }
 
 // Unmarshal Unmarshals an address message and its attributes
-func (route *Route) Unmarshal(msg netlink.Message) error {
+func (route *Route) Unmarshal(data []byte) error {
 	if route.Attributes == nil {
 		route.Attributes = new(Attributes)
 	}
 
-	route.Family = uint8(binary.NativeEndian.Uint16(msg.Data[0:2]))
-	route.DstLen = uint8(binary.NativeEndian.Uint16(msg.Data[2:4]))
-	route.SrcLen = uint8(binary.NativeEndian.Uint16(msg.Data[4:6]))
-	route.Tos = uint8(binary.NativeEndian.Uint16(msg.Data[6:8]))
-	route.Table = uint8(binary.NativeEndian.Uint16(msg.Data[8:10]))
-	route.Protocol = uint8(binary.NativeEndian.Uint16(msg.Data[10:12]))
-	route.Scope = uint8(binary.NativeEndian.Uint16(msg.Data[12:14]))
-	route.Type = uint8(binary.NativeEndian.Uint16(msg.Data[14:16]))
-	route.Flags = binary.NativeEndian.Uint32(msg.Data[16:20])
+	route.Family = uint8(binary.NativeEndian.Uint16(data[0:2]))
+	route.DstLen = uint8(binary.NativeEndian.Uint16(data[2:4]))
+	route.SrcLen = uint8(binary.NativeEndian.Uint16(data[4:6]))
+	route.Tos = uint8(binary.NativeEndian.Uint16(data[6:8]))
+	route.Table = uint8(binary.NativeEndian.Uint16(data[8:10]))
+	route.Protocol = uint8(binary.NativeEndian.Uint16(data[10:12]))
+	route.Scope = uint8(binary.NativeEndian.Uint16(data[12:14]))
+	route.Type = uint8(binary.NativeEndian.Uint16(data[14:16]))
+	route.Flags = binary.NativeEndian.Uint32(data[16:20])
 
-	if err := rtnl.UnmarshalAttributes(msg, route.Attributes, route.Offset()); err != nil {
+	if err := rtnl.UnmarshalAttributes(data, route.Attributes, route.Offset()); err != nil {
 		return err
 	}
 

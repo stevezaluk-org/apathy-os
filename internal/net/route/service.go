@@ -26,7 +26,7 @@ func (service *Service) List() ([]*Route, error) {
 	for _, msg := range messages {
 		route := new(Route)
 
-		if err := route.Unmarshal(msg); err != nil {
+		if err := route.Unmarshal(msg.Data); err != nil {
 			return nil, fmt.Errorf("route: Failed to unmarshal route: %v", err)
 		}
 

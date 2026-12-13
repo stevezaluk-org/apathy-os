@@ -4,7 +4,6 @@ import (
 	"encoding/binary"
 	"fmt"
 
-	"github.com/mdlayher/netlink"
 	"github.com/stevezaluk-org/apathy-os/internal/net/rtnl"
 	"golang.org/x/sys/unix"
 )
@@ -38,18 +37,18 @@ func (addr *Addr) String() string {
 }
 
 // Unmarshal Unmarshals a netlink message into an instance of addr.Addr
-func (addr *Addr) Unmarshal(msg netlink.Message) error {
+func (addr *Addr) Unmarshal(data []byte) error {
 	if addr.Attributes == nil {
 		addr.Attributes = new(Attributes)
 	}
 
-	addr.Family = uint8(binary.NativeEndian.Uint16(msg.Data[0:2]))
-	addr.PrefixLen = uint8(binary.NativeEndian.Uint16(msg.Data[2:4]))
-	addr.Flags = uint8(binary.NativeEndian.Uint16(msg.Data[4:6]))
-	addr.Scope = uint8(binary.NativeEndian.Uint16(msg.Data[6:8]))
-	addr.Index = uint32(binary.NativeEndian.Uint16(msg.Data[8:12]))
+	addr.Family = uint8(binary.NativeEndian.Uint16(data[0:2]))
+	addr.PrefixLen = uint8(binary.NativeEndian.Uint16(data[2:4]))
+	addr.Flags = uint8(binary.NativeEndian.Uint16(data[4:6]))
+	addr.Scope = uint8(binary.NativeEndian.Uint16(data[6:8]))
+	addr.Index = uint32(binary.NativeEndian.Uint16(data[8:12]))
 
-	if err := rtnl.UnmarshalAttributes(msg, addr.Attributes, addr.Offset()); err != nil {
+	if err := rtnl.UnmarshalAttributes(data, addr.Attributes, addr.Offset()); err != nil {
 		return err
 	}
 

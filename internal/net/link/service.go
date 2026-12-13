@@ -47,7 +47,7 @@ func (service *Service) List() ([]*Link, error) {
 	for _, msg := range messages {
 		link := new(Link)
 
-		if err := link.Unmarshal(msg); err != nil {
+		if err := link.Unmarshal(msg.Data); err != nil {
 			return nil, fmt.Errorf("link: Failed to unmarshal netlink message: %v", err)
 		}
 
@@ -75,7 +75,7 @@ func (service *Service) Get(index int) (*Link, error) {
 	}
 
 	ret := new(Link)
-	if err := ret.Unmarshal(messages[0]); err != nil {
+	if err := ret.Unmarshal(messages[0].Data); err != nil {
 		return nil, fmt.Errorf("link: Failed to unmarshal link: %v", err)
 	}
 

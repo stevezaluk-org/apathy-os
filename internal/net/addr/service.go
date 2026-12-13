@@ -25,7 +25,7 @@ func (service *Service) List() ([]*Addr, error) {
 	for _, msg := range messages {
 		addr := new(Addr)
 
-		if err := addr.Unmarshal(msg); err != nil {
+		if err := addr.Unmarshal(msg.Data); err != nil {
 			return nil, fmt.Errorf("addr: Failed to unmarshal addr: %v", err)
 		}
 

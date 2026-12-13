@@ -29,8 +29,8 @@ func collectNlAttrFields(v any) map[uint16]reflect.StructField {
 }
 
 // UnmarshalAttributes Unmarshals a netlink message into a struct containing `nlattr_type` struct tags
-func UnmarshalAttributes(msg netlink.Message, v any, off int) error {
-	decoder, err := netlink.NewAttributeDecoder(msg.Data[off:])
+func UnmarshalAttributes(data []byte, v any, off int) error {
+	decoder, err := netlink.NewAttributeDecoder(data[off:])
 	if err != nil {
 		return fmt.Errorf("rtnl/attribute: Failed to unmarshal attributes: %v", err)
 	}

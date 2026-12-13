@@ -31,18 +31,18 @@ type Link struct {
 }
 
 // Unmarshal Convert a netlink message into a link.Link
-func (link *Link) Unmarshal(msg netlink.Message) error {
+func (link *Link) Unmarshal(data []byte) error {
 	if link.Attributes == nil {
 		link.Attributes = new(Attributes)
 	}
 
-	link.Family = uint8(binary.NativeEndian.Uint16(msg.Data[0:2]))
-	link.Type = binary.NativeEndian.Uint16(msg.Data[2:4])
-	link.Index = uint32(binary.NativeEndian.Uint32(msg.Data[4:8]))
-	link.Flags = binary.NativeEndian.Uint32(msg.Data[8:12])
-	link.Change = binary.NativeEndian.Uint32(msg.Data[12:16])
+	link.Family = uint8(binary.NativeEndian.Uint16(data[0:2]))
+	link.Type = binary.NativeEndian.Uint16(data[2:4])
+	link.Index = uint32(binary.NativeEndian.Uint32(data[4:8]))
+	link.Flags = binary.NativeEndian.Uint32(data[8:12])
+	link.Change = binary.NativeEndian.Uint32(data[12:16])
 
-	if err := rtnl.UnmarshalAttributes(msg, link.Attributes, link.Offset()); err != nil {
+	if err := rtnl.UnmarshalAttributes(data, link.Attributes, link.Offset()); err != nil {
 		return err
 	}
 
