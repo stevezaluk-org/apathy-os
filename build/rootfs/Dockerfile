@@ -45,6 +45,7 @@ COPY --from=utillinux-build /usr/lib/* /build/usr/lib
 
 # Then our custom components
 COPY --from=initd /app/init /build/init
+COPY --from=netd /app/netd /build/usr/bin/netd
 
 # this must stay until we include /usr/bin/bash
 COPY --from=busybox-build /bin/busybox /build/usr/sbin/busybox

@@ -83,6 +83,14 @@ variable "INIT_LDFLAGS" {
   default = "-s -w"
 }
 
+variable "NETD_BUILDFLAGS" {
+  default = "-v"
+}
+
+variable "NETD_LDFLAGS" {
+  default = "-s -w"
+}
+
 target "_common" {
   platforms = ["linux/amd64"]
   output = ["type=docker"]
@@ -154,6 +162,7 @@ target "rootfs" {
   # We override locally here since we want to build "from scratch" when invoking through buildx bake
   contexts = {
     "initd" = "target:go-initd"
+    "netd" = "target:go-netd"
   }
 
   tags = ["ghcr.io/stevezaluk-org/apathy-os/rootfs:${TAG}"]
@@ -204,6 +213,27 @@ target "go-initd" {
   args = {
     INIT_BUILDFLAGS = INIT_BUILDFLAGS
     INIT_LDFLAGS = INIT_LDFLAGS
+    SEMVER = SEMVER
+    COMMITSHA = COMMITSHA
+    BUILDTIME = BUILDTIME
+  }
+}
+
+
+target "go-netd" {
+  inherits = ["_common"]
+
+  dockerfile = "./build/netd/Dockerfile"
+  context = "."
+  tags = ["ghcr.io/stevezaluk-org/apathy-os/go-netd:${TAG}"]
+
+  labels = {
+    "org.opencontainers.title" = "go-netd"
+  }
+
+  args = {
+    NETD_BUILDFLAGS = NETD_BUILDFLAGS
+    NETD_LDFLAGS = NETD_LDFLAGS
     SEMVER = SEMVER
     COMMITSHA = COMMITSHA
     BUILDTIME = BUILDTIME
