@@ -7,6 +7,7 @@ import (
 	"github.com/spf13/viper"
 	"github.com/stevezaluk-org/apathy-os/internal/cmd/netd/factory"
 	"github.com/stevezaluk-org/apathy-os/internal/net"
+	"github.com/stevezaluk-org/apathy-os/internal/net/dns"
 )
 
 // NewInitCmd Initializes a new init command and returns a pointer to it
@@ -35,6 +36,13 @@ command can only assign static IP addresses.`,
 				return fmt.Errorf("netd: Must provide a single interface name to configure")
 			}
 
+			// happens before initializing the NIC since this is far more unlikely to fail
+			if !viper.GetBool("no-resolv-conf") {
+				if err := dns.WriteResolvConf(viper.GetStringSlice("nameservers")); err != nil {
+					return err
+				}
+			}
+
 			nic := &net.NetworkInterface{
 				Name:      args[0],
 				Address:   viper.GetString("ip-address"),
@@ -54,7 +62,7 @@ command can only assign static IP addresses.`,
 	cmd.Flags().StringP("gateway", "g", "", "Set the gateway address")
 	cmd.Flags().StringP("broadcast", "b", "", "Set the broadcast address")
 	cmd.Flags().StringSliceP("nameservers", "n", []string{}, "Nameservers to write to /etc/resolv.conf. When empty, default to the gateway")
-	cmd.Flags().Bool("no-dns", false, "Don't write /etc/resolv.conf")
+	cmd.Flags().Bool("no-resolv-conf", false, "Don't write /etc/resolv.conf")
 
 	return cmd
 }
