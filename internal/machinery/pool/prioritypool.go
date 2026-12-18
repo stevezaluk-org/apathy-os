@@ -12,12 +12,17 @@ import (
 // each of them in "priority order". A tasks priority is represented with an unsigned integer
 // where lower integers start sooner, higher integers started later, and tasks with the same
 // integer start concurrently.
-type PriorityPool[T any] struct {
+//
+// Tasks within a specific priority group do not have guranteed ordering. This means that a task part
+// of a priority group can be executed out of order, dependent on how they are inserted
+type PriorityPool[T Task] struct {
 	tasks map[int][]T
 }
 
 // Add Inserts a new task that should be executed, at a given priority
-func (pool *PriorityPool[T]) Add(priority int, task T) {
+func (pool *PriorityPool[T]) Add(task T) {
+	priority := task.PriorityGate()
+
 	// No tasks exist with this priority yet, initialize its slice
 	_, ok := pool.tasks[priority]
 	if !ok {
@@ -53,7 +58,7 @@ func (pool *PriorityPool[T]) Go(f func(T) error) error {
 }
 
 // NewPriorityPool Initializes a new priority pool and returns a pointer to it
-func NewPriorityPool[T any]() *PriorityPool[T] {
+func NewPriorityPool[T Task]() *PriorityPool[T] {
 	return &PriorityPool[T]{
 		tasks: make(map[int][]T, 0),
 	}
