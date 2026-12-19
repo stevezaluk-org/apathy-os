@@ -3,7 +3,7 @@ package filesystem
 import (
 	"fmt"
 
-	"github.com/stevezaluk-org/apathy-os/internal/machinery/task"
+	"github.com/stevezaluk-org/apathy-os/internal/machinery/pool"
 	"github.com/stevezaluk-org/apathy-os/internal/mount"
 	"github.com/stevezaluk-org/apathy-os/internal/mount/flags"
 	"github.com/stevezaluk-org/apathy-os/internal/mount/loop"
@@ -57,7 +57,10 @@ func MountFilesystem(mountPoint *mount.Mount) error {
 
 // MountAll Mounts multiple filesystems based on the mount.PriorityGate() field
 func MountAll(mounts []*mount.Mount) error {
-	if err := task.New(mounts).PrioritizedWait(MountFilesystem); err != nil {
+	pool := pool.NewPriorityPool[*mount.Mount]()
+	pool.AddMultiple(mounts)
+
+	if err := pool.Go(MountFilesystem); err != nil {
 		return err
 	}
 

@@ -11,7 +11,7 @@ import (
 	"strings"
 
 	"github.com/containerd/cgroups/v2/cgroup2"
-	"github.com/stevezaluk-org/apathy-os/internal/machinery/task"
+	"github.com/stevezaluk-org/apathy-os/internal/machinery/pool"
 )
 
 // TODO: These should be exteralized
@@ -29,8 +29,8 @@ type Manager struct {
 	// services A slice of services that the manager has enumerated
 	services []*Supervisor
 
-	// engine The task engine responsible for starting services concurrently according to there priority
-	engine *task.Engine[*Supervisor]
+	// pool A priority pool used for handling starting system services according to there priority
+	pool *pool.PriorityPool[*Supervisor]
 
 	// parent The parent cgroup for all services controlled by this manager
 	parent *cgroup2.Manager
@@ -80,15 +80,14 @@ func (manager *Manager) LoadAll() error {
 	}
 
 	slog.Info("enumerated service files for namespace", "ns", manager.namespace, "count", len(manager.services))
+	manager.pool.AddMultiple(manager.services)
 
 	return nil
 }
 
 // StartAll Starts all services the manager has enumerated in priority order
 func (manager *Manager) StartAll(ctx context.Context) {
-	manager.engine = task.New(manager.services)
-
-	if err := manager.engine.PrioritizedWait(func(elem *Supervisor) error {
+	if err := manager.pool.Go(func(elem *Supervisor) error {
 		elem.Start(ctx)
 		return nil
 	}); err != nil {
@@ -100,7 +99,7 @@ func (manager *Manager) StartAll(ctx context.Context) {
 //
 // TODO: This should be reverse priority order
 func (manager *Manager) StopAll(ctx context.Context) {
-	if err := manager.engine.PrioritizedWait(func(elem *Supervisor) error {
+	if err := manager.pool.Go(func(elem *Supervisor) error {
 		elem.Stop(ctx)
 		return nil
 	}); err != nil {
@@ -119,5 +118,6 @@ func New(namespace string) (*Manager, error) {
 		namespace: namespace,
 		services:  make([]*Supervisor, 0),
 		parent:    parent,
+		pool:      pool.NewPriorityPool[*Supervisor](),
 	}, nil
 }
