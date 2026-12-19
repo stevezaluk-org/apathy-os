@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/stevezaluk-org/apathy-os/internal/machinery/task"
+	"github.com/stevezaluk-org/apathy-os/internal/machinery/pool"
 	"golang.org/x/sys/unix"
 )
 
@@ -70,7 +70,9 @@ func Mount(overlay *Overlay) error {
 
 // MountAll Mounts a list of overlays in priority order
 func MountAll(overlay []*Overlay) error {
-	if err := task.New(overlay).PrioritizedWait(Mount); err != nil {
+	pool := pool.NewPriorityPool[*Overlay]()
+	pool.AddMultiple(overlay)
+	if err := pool.Go(Mount); err != nil {
 		return err
 	}
 

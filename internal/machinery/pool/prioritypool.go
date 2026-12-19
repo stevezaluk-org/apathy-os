@@ -33,6 +33,17 @@ func (pool *PriorityPool[T]) Add(task T) {
 	pool.tasks[priority] = append(pool.tasks[priority], task)
 }
 
+// AddMultiple Like pool.Add but allows you to add an entire slice worth of tasks up front
+func (pool *PriorityPool[T]) AddMultiple(tasks []T) {
+	if len(tasks) == 0 {
+		return
+	}
+
+	for _, task := range tasks {
+		pool.Add(task)
+	}
+}
+
 // Go Execute the function `f` against each task defined in the task pool. This method fails-fast, and will return on the first error that is
 // received in a given priority group. For example, say you have 1, 2, and 3 priorities with 2 tasks each defined. If an error occurs on the second
 // task of the priority group 2, the error is collected and this method returns immediately without executing tasks in the priority group of 3
