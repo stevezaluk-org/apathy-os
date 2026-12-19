@@ -44,13 +44,10 @@ func (pool *PriorityPool[T]) AddMultiple(tasks []T) {
 	}
 }
 
-// Go Execute the function `f` against each task defined in the task pool. This method fails-fast, and will return on the first error that is
-// received in a given priority group. For example, say you have 1, 2, and 3 priorities with 2 tasks each defined. If an error occurs on the second
-// task of the priority group 2, the error is collected and this method returns immediately without executing tasks in the priority group of 3
-func (pool *PriorityPool[T]) Go(f func(T) error) error {
-	priortized := slices.Sorted(maps.Keys(pool.tasks))
-
-	for _, priority := range priortized {
+// execute Underlying method for actually processing tasks in priority order. The methods pool.Go and pool.GoReverse wrap this method. This method
+// makes no assumptions about priority order and it is the responsibility of the caller to ensure that the priority slice is sorted properly.
+func (pool *PriorityPool[T]) execute(f func(T) error, priorities []int) error {
+	for _, priority := range priorities {
 		tasks := pool.tasks[priority]
 
 		eg := new(errgroup.Group)
@@ -66,6 +63,22 @@ func (pool *PriorityPool[T]) Go(f func(T) error) error {
 	}
 
 	return nil
+}
+
+// Go Execute the function `f` against each task defined in the task pool. This method fails-fast, and will return on the first error that is
+// received in a given priority group. For example, say you have 1, 2, and 3 priorities with 2 tasks each defined. If an error occurs on the second
+// task of the priority group 2, the error is collected and this method returns immediately without executing tasks in the priority group of 3
+func (pool *PriorityPool[T]) Go(f func(T) error) error {
+	return pool.execute(f, slices.Sorted(maps.Keys(pool.tasks)))
+}
+
+// GoReverse Operates identically to pool.Go except it processes tasks in reverse priority order. Tasks with higher priority numbers are executed
+// before tasks with lower priority numbers
+func (pool *PriorityPool[T]) GoReverse(f func(T) error) error {
+	priorities := slices.Sorted(maps.Keys(pool.tasks))
+	slices.Reverse(priorities)
+
+	return pool.execute(f, priorities)
 }
 
 // NewPriorityPool Initializes a new priority pool and returns a pointer to it
