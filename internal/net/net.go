@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"net"
 
-	"github.com/stevezaluk-org/apathy-os/internal/machinery/task"
+	"github.com/stevezaluk-org/apathy-os/internal/machinery/pool"
 	"github.com/stevezaluk-org/apathy-os/internal/net/addr"
 	"github.com/stevezaluk-org/apathy-os/internal/net/link"
 	"github.com/stevezaluk-org/apathy-os/internal/net/route"
@@ -54,7 +54,10 @@ func (client *Client) InitializeNIC(nic *NetworkInterface) error {
 
 // InitializeAll Calls client.InitializeAll across a slice of NetworkInterface structs
 func (client *Client) InitializeAll(nic []*NetworkInterface) error {
-	if err := task.New(nic).PrioritizedWait(client.InitializeNIC); err != nil {
+	pool := pool.NewPriorityPool[*NetworkInterface]()
+	pool.AddMultiple(nic)
+
+	if err := pool.Go(client.InitializeNIC); err != nil {
 		return err
 	}
 

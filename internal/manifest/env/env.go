@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/stevezaluk-org/apathy-os/internal/machinery/task"
+	"github.com/stevezaluk-org/apathy-os/internal/machinery/pool"
 )
 
 type EnvironmentVariable struct {
@@ -32,7 +32,10 @@ func Set(env *EnvironmentVariable) error {
 
 // SetAll Sets all environment variables defined. Priority is ignored here.
 func SetAll(env []*EnvironmentVariable) error {
-	if err := task.New(env).Wait(Set); err != nil {
+	pool := pool.NewPriorityPool[*EnvironmentVariable]()
+	pool.AddMultiple(env)
+
+	if err := pool.Go(Set); err != nil {
 		return err
 	}
 

@@ -1,7 +1,7 @@
 package filesystem
 
 import (
-	"github.com/stevezaluk-org/apathy-os/internal/machinery/task"
+	"github.com/stevezaluk-org/apathy-os/internal/machinery/pool"
 	"github.com/stevezaluk-org/apathy-os/internal/mount"
 	"golang.org/x/sys/unix"
 )
@@ -40,7 +40,10 @@ func UnmountAll(mounts []*mount.Mount, remount bool) error {
 		return nil
 	}
 
-	if err := task.New(mounts).PrioritizedWait(umount); err != nil {
+	pool := pool.NewPriorityPool[*mount.Mount]()
+	pool.AddMultiple(mounts)
+
+	if err := pool.Go(umount); err != nil {
 		return err
 	}
 
