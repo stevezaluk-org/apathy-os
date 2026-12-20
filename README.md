@@ -13,9 +13,6 @@
 
 Apathy-OS is an immutable, from-scratch Linux Distribuion focused on providing a unified, automated, and fully declarative foundation for deploying high performance applications on top of. Apathy-OS features its own init, service manager, network manager, and pre-boot execution environment 
 
-## Disclaimer
-Please be aware that apathy-os is untested, not fully featured, beta software and should not be used on production systems yet. **Apathy-OS comes with absolutely no warranty. Use this at your own risk**.
-
 ## Building
 
 All Apathy-OS components are distributed as container images, which makes building simple and nearly dependency free. This quick start will walk you through building a bootable disk image
@@ -72,7 +69,12 @@ make snapshot
 ```
 
 ## License
-**TBD**
+Apathy-OS's own source code is distributed under the [MIT License](LICENSE).
+
+Apathy-OS images also bundle third-party software, and each component keeps its own license:
+- **The Linux kernel** is distributed under the **GNU General Public License, version 2 only**.
+- **All other bundled components** (BusyBox, glibc, util-linux, Linux-PAM, libxcrypt, uutils, systemd-boot, Go modules, and so on) are distributed **under their respective licenses**.
+
 
 ## Contact
 
