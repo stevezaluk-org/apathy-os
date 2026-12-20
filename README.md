@@ -19,9 +19,9 @@ All Apathy-OS components are distributed as container images, which makes buildi
 
 ### Prerequisites
 
-Docker (specifically with the docker-buildx-plugin) is the only core dependency to building a bootable disk image. You can find your distributions build instructions for installing the docker engine and its associating plugins [here](https://docs.docker.com/engine/install/).
+Docker is the only core dependency to building a bootable disk image. You can find your distributions build instructions for installing the docker engine and its associating plugins [here](https://docs.docker.com/engine/install/).
 
-If you are building on macOS, you will need to install [Docker Desktop](https://docs.docker.com/get-docker/desktop/)
+If you are building on macOS, you will need to install [Docker Desktop](https://docs.docker.com/get-docker/desktop/). Building on Windows has not been tested and is entirely unsupported.
 
 ### Build
 A full apathy-os install contains multiple dependencies, libraries, and tools. However, to simply get a bootable disk image only three components need to be built: the root filesystem, the initramfs, and the image itself. Given that apathy-os is immutable, its root filesytsem uses squashfs and is compressed into the initramfs so it must be built first.
@@ -60,6 +60,12 @@ If you are on another distribution, please seek your distributions official inst
 After you have built your disk image, you can use the following target to start apathy-os in a virtual machine. Please be aware that while testing networking configuration is supported here, this virtual machine is not provided a TAP interface or anything similar, so network traffic will be restricted to QEMU's default networking configuration.
 ```sh
 make run
+```
+
+### Booting on a physical machine
+If you wish to boot apathy-os on a physical machine, you can use the `dd` command to write image to a disk. Please note that apathy-os does not feature and installer yet, so the disk you write this to will be the primary boot disk.
+```sh
+dd if=out/apathy-os/image/disk.img of=/dev/<disk> status=progress
 ```
 
 ### Making a release
