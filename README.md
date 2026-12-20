@@ -1,1 +1,81 @@
-# apathy-os
+<!-- PROJECT LOGO -->
+<br />
+<div align="center">
+<h3 align="center">Apathy-OS</h3>
+
+  <p align="center">
+      An immutable, from-scratch Linux Distribution
+    <a href="https://github.com/stevezaluk-org/apathy-os/tree/main/docs"><strong>Explore the docs »</strong></a>
+  </p>
+</div>
+
+## About The Project
+
+Apathy-OS is an immutable, from-scratch Linux Distribuion focused on providing a unified, automated, and fully declarative foundation for deploying high performance applications on top of. Apathy-OS features its own init, service manager, network manager, and pre-boot execution environment 
+
+## Disclaimer
+Please be aware that apathy-os is untested, not fully featured, beta software and should not be used on production systems yet. **Apathy-OS comes with absolutely no warranty. Use this at your own risk**.
+
+## Building
+
+All Apathy-OS components are distributed as container images, which makes building simple and nearly dependency free. This quick start will walk you through building a bootable disk image
+
+### Prerequisites
+
+Docker (specifically with the docker-buildx-plugin) is the only core dependency to building a bootable disk image. You can find your distributions build instructions for installing the docker engine and its associating plugins [here](https://docs.docker.com/engine/install/).
+
+If you are building on macOS, you will need to install [Docker Desktop](https://docs.docker.com/get-docker/desktop/)
+
+### Build
+A full apathy-os install contains multiple dependencies, libraries, and tools. However, to simply get a bootable disk image only three components need to be built: the root filesystem, the initramfs, and the image itself. Given that apathy-os is immutable, its root filesytsem uses squashfs and is compressed into the initramfs so it must be built first.
+
+1. Clone the repo
+   ```sh
+   git clone git@github.com:stevezaluk-org/apathy-os.git && cd apathy-os/
+   ```
+2. Build the root filesystem
+   ```sh
+   make rootfs
+   ```
+3. Build the initramfs
+   ```js
+   make initramfs
+   ```
+4. Make a bootable disk image
+   ```sh
+   make image
+   ```
+
+### Running apathy-os in QEMU
+The `Makefile` at the root of the project directory provides a phony target for booting a disk image in QEMU. 
+
+#### UEFI
+Apathy-OS does not support BIOS, so you must provide UEFI firmware to boot the image in QEMU. This is usually done using [OVMF](https://www.tianocore.org/tianocore-wiki.github.io/platforms-packages/platform-ports/ovmf.html). 
+
+If you are on Fedora, you can use the following commands to install OVMF:
+```sh
+make uefi
+```
+
+If you are on another distribution, please seek your distributions official installation guide and place the resulting firmware files under: `apathy-os/out/apathy-os/uefi`. QEMU looks for its UEFI Code and Vars files under `OVMF_CODE.fd` and `OVMF_VARS.fd` files in this directory.
+
+#### Booting the image
+After you have built your disk image, you can use the following target to start apathy-os in a virtual machine. Please be aware that while testing networking configuration is supported here, this virtual machine is not provided a TAP interface or anything similar, so network traffic will be restricted to QEMU's default networking configuration.
+```sh
+make run
+```
+
+### Making a release
+Apathy-OS uses [go-releaser]() to generate release builds. You can make a local snapshot of this release build using the following:
+```sh
+make snapshot
+```
+
+## License
+**TBD**
+
+## Contact
+
+Steven A. Zaluk - [LinkedIn](https://www.linkedin.com/in/stevezaluk/) - szaluk@stevenzaluk.com
+
+Project Link: [apathy-os](https://github.com/stevezaluk-org/apathy-os)
