@@ -1,17 +1,6 @@
 # Intoduction: initd
 Initd is PID 1 for apathy-os and is repsonsible for the typical set of tasks that any other init system would be responsible for. Initd is written in Go, and has a deep dependency on the manifest pre-boot execution environment system, which is the key driver behind bringing the system to a user defined state. I recommend that you read documentation on manifest first, before reading this.
 
-## Why not systemd?
-This is an obvious and natural question. I decided against using `systemd` due to the high level of dependencies that it brings in, and its general incomaptability with static compilation. Its worth understanding that this project has taken various shapes throughout its lifecycle, and one of the first goals that I had for this was keeping it as close to static as I can.
-
-This goal has since fallen by the wayside given that Apathy-OS now bundles a traditional, glibc-based toolchain, but this was a heavy driver in the decision. I found that once a Linux Distribution chooses systemd for its init system, it almost always bundles in the rest of the suite of tools that systemd has evolved into. That may be a good thing or a bad thing depending on how you look at it, and given that this is a hot-topic in the Linux Community, I am not here to debate that.
-
-Much of the Linux Community loves to argue about which distribution is best, wether its Fedora, Ubuntu, Arch, Debian, RHEL, etc. The truth is, is that all of the ones that I have listed here (and most of the ones that people use), bundle systemd as its init system and are effectively identical. The only true difference between any of these, is the package manager that comes along with the distribution. Granted, I am being a bit reductive here, but my point with this is that you lose most of your identity when you choose to use systemd.
-
-Now I am not saying this is a bad thing. Production-ready Linux Distributions need a great deal of stability, and systemd has decades of bug fixes, security patches, and contributions. Its the valid choice. It just a choice that I rejected.
-
-For other distribution maintainers, you should probably choose systemd. Re-writing this can bring great deals of pain, as it has brought me.
-
 ## Responsibilities
 Handling PID 1 comes with a handful of responsibilities thats every init system must implement. The core responsibilities are as listed:
 
