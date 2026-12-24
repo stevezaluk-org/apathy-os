@@ -11,9 +11,9 @@ If you are planning on contributing to apathy-os, you will need some other tools
 * [QEMU](https://www.qemu.org/download/) For starting apathy-os in a virtual machine
 
 The following is recommended:
-* [GenImage]() - Builds filesystems and compiles them to ISO images
-* [systemd-ukify]() - Builds Unified Kernel Images (UKIs)
-* [squashfs-tools]() - Builds SquashFS filesystem images (apathy-os's root fs uses squashfs)
+* [GenImage](https://github.com/pengutronix/genimage) - Builds filesystems and compiles them to ISO images
+* [systemd-ukify](https://www.freedesktop.org/software/systemd/man/latest/ukify.html) - Builds Unified Kernel Images (UKIs)
+* [squashfs-tools](https://github.com/plougher/squashfs-tools) - Builds SquashFS filesystem images (apathy-os's root fs uses squashfs)
 
 ## Components
 apathy-os has been broken up into the following core components. Almost all of these rarely need to change between builds unless you are doing something custom, and all are pushed to the GitHub Container Registry so you can usually just pull these down.
@@ -31,8 +31,8 @@ apathy-os has been broken up into the following core components. Almost all of t
 
 ### Binaries
 Most of the userspace binaries found in apathy-os come from the following:
-* [uutils-shadow](https://github.com/stevezaluk-org/apathy-os/tree/main/build/packages/uutils-shadow) Rust re-implementations of [shadow]()
-* [uutils-coreutils](https://github.com/stevezaluk-org/apathy-os/tree/main/build/packages/uutils-coreutils) Rust re-impplementations of GNU [coreutils]()
+* [uutils-shadow](https://github.com/stevezaluk-org/apathy-os/tree/main/build/packages/uutils-shadow) Rust re-implementations of [shadow](https://github.com/shadow-maint/shadow)
+* [uutils-coreutils](https://github.com/stevezaluk-org/apathy-os/tree/main/build/packages/uutils-coreutils) Rust re-impplementations of GNU [coreutils](https://github.com/coreutils/coreutils)
 * [BusyBox](https://www.busybox.net/source.html) Used primarily in the initramfs but is still carried over to the root filesystem for compatability and usability. **This component is slated for removal at some point in the future**
 
 Along with the above, we have our custom binaries:
