@@ -16,9 +16,23 @@ builds:
       - -X github.com/stevezaluk-org/apathy-os/internal/version.CommitSHA={{.ShortCommit}}
       - -X github.com/stevezaluk-org/apathy-os/internal/version.BuildDate={{.Date}}
 
+  - id: apathy-os-netd
+    binary: "netd"
+    main: "./build/netd/main.go"
+    goos: [linux]
+    goarch: [arm64, amd64]
+    env: [CGO_ENABLED=0]
+    flags: ["-v"]
+    ldflags:
+      - "-s -w"
+      - -X github.com/stevezaluk-org/apathy-os/internal/version.SemVer={{.Version}}
+      - -X github.com/stevezaluk-org/apathy-os/internal/version.CommitSHA={{.ShortCommit}}
+      - -X github.com/stevezaluk-org/apathy-os/internal/version.BuildDate={{.Date}}
+
+
 archives:
   - id: apathy-os
-    ids: [apathy-os-initd]
+    ids: [apathy-os-initd, apathy-os-netd]
     formats: [tar.gz]
     name_template: "apathy-os_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
     wrap_in_directory: true
