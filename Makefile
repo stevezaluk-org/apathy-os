@@ -66,3 +66,11 @@ run:
 				-drive file=$(DIST)/image/disk.img,format=raw,if=virtio \
 				-m 2G \
 				-smp 1
+
+.PHONY: ci
+ci: # must have `act` installed
+	act pull_request -W .github/workflows/ci.yml
+
+.PHONY: license
+license: # must have addlicense installed
+	addlicense -ignore ".github/**" -ignore ".goreleaser.yaml" -ignore "build/**" -ignore "**.md" -ignore "docker-bake.hcl" -f LICENSE .
