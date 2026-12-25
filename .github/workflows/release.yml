@@ -5,13 +5,22 @@ on:
     branches: ["main"]
 
 permissions:
-  contents: read
+  contents: write
+  id-token: write
 
 jobs:
   tag:
-    uses: stevezaluk-org/workflows/.github/workflows/tag.yml@1705e9426d7d31b63de6a66652182f96f0214960
+    uses: stevezaluk-org/workflows/.github/workflows/tag.yml@5435bc67779633ee2f5bde2af026f2c32db7b851
     with:
       release_branch: "main"
+      GH_CLIENT_ID: ${{ vars.GH_CLIENT_ID }}
+    secrets:
+      GH_PRIVATE_KEY: ${{ secrets.GH_PRIVATE_KEY }}
 
   release:
-    uses: stevezaluk-org/workflows/.github/workflows/goreleaser-release.yml@1705e9426d7d31b63de6a66652182f96f0214960
+    needs: [tag]
+    uses: stevezaluk-org/workflows/.github/workflows/goreleaser-release.yml@5435bc67779633ee2f5bde2af026f2c32db7b851
+    with:
+      GH_CLIENT_ID: ${{ vars.GH_CLIENT_ID }}
+    secrets:
+      GH_PRIVATE_KEY: ${{ secrets.GH_PRIVATE_KEY }}
