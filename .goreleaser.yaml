@@ -53,8 +53,10 @@ release:
   footer: >-
 
     ---
-    apathy-os is beta software. Use at your own risk.
 
+    apathy-os - An immutable, from-scratch Linux Distribution
+
+    ---
     MIT License
 
     Copyright (c) 2026 Steven A. Zaluk
