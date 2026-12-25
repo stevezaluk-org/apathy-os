@@ -5,8 +5,9 @@ on:
     branches: ["main"]
 
 permissions:
-  contents: write
-  id-token: write
+  contents: write # required for tag/release
+  id-token: write # required for build/release
+  packages: write # required for build
 
 jobs:
   tag:
