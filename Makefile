@@ -2,20 +2,6 @@ RELEASE ?= "release"
 
 DIST=$(shell pwd)/out/apathy-os
 
-.PHONY: clean
-.SILENT:
-clean:
-	rm -rf $(DIST)/image
-	rm -rf $(shell pwd)/dist
-
-.PHONY: snapshot
-snapshot: # must have go-releaser installed
-	goreleaser release --clean --snapshot
-
-.PHONY: clean-uefi
-.SILENT:
-	rm -rf $(DIST)/uefi
-
 .PHONY: image
 image:
 	docker buildx bake image
@@ -56,6 +42,10 @@ uefi: # must have UEFI firmware installed. Only tested against Fedora
 			cp /usr/share/OVMF/OVMF_VARS.fd $(DIST)/uefi; \
 		fi'
 
+.PHONY: clean-uefi
+.SILENT:
+	rm -rf $(DIST)/uefi
+
 .PHONY: run
 run: # must have QEMU installed
 	qemu-system-x86_64 \
@@ -67,9 +57,19 @@ run: # must have QEMU installed
 				-m 2G \
 				-smp 1
 
+.PHONY: clean
+.SILENT:
+clean:
+	rm -rf $(DIST)/image
+	rm -rf $(shell pwd)/dist
+
 .PHONY: ci
 ci: # must have `act` installed
 	act pull_request -W .github/workflows/ci.yml
+
+.PHONY: snapshot
+snapshot: # must have go-releaser installed
+	goreleaser release --clean --snapshot
 
 .PHONY: license
 license: # must have addlicense installed
