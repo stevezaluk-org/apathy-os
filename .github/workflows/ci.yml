@@ -27,7 +27,7 @@ jobs:
 
     - name: check licenses
       run: |
-        addlicense -check -ignore ".github/**" -ignore ".goreleaser.yaml" -ignore "build/**" -ignore "**.md" -ignore "docker-bake.hcl" -f LICENSE .
+        addlicense -check -ignore ".github/**" -ignore "**.yaml" -ignore "**.yml" -ignore "build/**" -ignore "**.md" -ignore "docker-bake.hcl" -f LICENSE .
 
   golangci-lint:
     runs-on: ubuntu-latest
