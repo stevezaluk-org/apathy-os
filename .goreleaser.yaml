@@ -7,7 +7,7 @@ builds:
     binary: "initd"
     main: "./build/initd/main.go"
     goos: [linux]
-    goarch: [arm64, amd64]
+    goarch: [amd64]
     env: [CGO_ENABLED=0]
     flags: ["-v"]
     ldflags:
@@ -20,7 +20,7 @@ builds:
     binary: "netd"
     main: "./build/netd/main.go"
     goos: [linux]
-    goarch: [arm64, amd64]
+    goarch: [amd64]
     env: [CGO_ENABLED=0]
     flags: ["-v"]
     ldflags:
