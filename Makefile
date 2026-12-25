@@ -2,20 +2,6 @@ RELEASE ?= "release"
 
 DIST=$(shell pwd)/out/apathy-os
 
-.PHONY: clean
-.SILENT:
-clean:
-	rm -rf $(DIST)/image
-	rm -rf $(shell pwd)/dist
-
-.PHONY: snapshot
-snapshot:
-	goreleaser release --clean --snapshot
-
-.PHONY: clean-uefi
-.SILENT:
-	rm -rf $(DIST)/uefi
-
 .PHONY: image
 image:
 	docker buildx bake image
@@ -45,7 +31,7 @@ toolchain:
 	docker buildx bake toolchain
 
 .PHONY: uefi
-uefi:
+uefi: # must have UEFI firmware installed. Only tested against Fedora
 	bash -c ' \
 		if [ ! -f "/usr/share/OVMF/OVMF_CODE.fd" ] || [ ! -f "/usr/share/OVMF/OVMF_VARS.fd" ]; then \
 			echo "[error] OVMF firmware files do not exist at: /usr/share/OVMF"; \
@@ -56,8 +42,12 @@ uefi:
 			cp /usr/share/OVMF/OVMF_VARS.fd $(DIST)/uefi; \
 		fi'
 
+.PHONY: clean-uefi
+.SILENT:
+	rm -rf $(DIST)/uefi
+
 .PHONY: run
-run:
+run: # must have QEMU installed
 	qemu-system-x86_64 \
 				-display gtk,show-tabs=on \
 				-machine type=q35,accel=kvm \
@@ -66,3 +56,25 @@ run:
 				-drive file=$(DIST)/image/disk.img,format=raw,if=virtio \
 				-m 2G \
 				-smp 1
+
+.PHONY: clean
+.SILENT:
+clean:
+	rm -rf $(DIST)/image
+	rm -rf $(shell pwd)/dist
+
+.PHONY: ci
+ci: # must have `act` installed
+	act pull_request -W .github/workflows/ci.yml
+
+.PHONY: snapshot
+snapshot: # must have go-releaser installed
+	goreleaser release --clean --snapshot
+
+.PHONY: license
+license: # must have addlicense installed
+	addlicense -ignore ".github/**" -ignore ".goreleaser.yaml" -ignore "build/**" -ignore "**.md" -ignore "docker-bake.hcl" -f LICENSE .
+
+.PHONY: clear-cache
+clear-cache:
+	docker builder prune -a -f

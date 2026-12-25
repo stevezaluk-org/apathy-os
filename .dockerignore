@@ -2,13 +2,16 @@
 .git/
 .github/
 .gitignore
+.golangci.yaml
 
 # Build Artifacts
 dist/
+out/
 docker-bake.hcl
 .goreleaser.yaml
 
 # Documentation
+docs/
 *.md
 LICENSE
 

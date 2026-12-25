@@ -5,13 +5,42 @@ on:
     branches: ["main"]
 
 permissions:
-  contents: read
+  contents: write # required for tag/release
+  id-token: write # required for build/release
+  packages: write # required for build
 
 jobs:
   tag:
-    uses: stevezaluk-org/workflows/.github/workflows/tag.yml@1705e9426d7d31b63de6a66652182f96f0214960
+    uses: stevezaluk-org/workflows/.github/workflows/tag.yml@162069db5323a13646337233f13afa0f862a531f
     with:
       release_branch: "main"
+      GH_CLIENT_ID: ${{ vars.GH_CLIENT_ID }}
+    secrets:
+      GH_PRIVATE_KEY: ${{ secrets.GH_PRIVATE_KEY }}
+
+  build:
+    needs: [tag]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: build/push
+        uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e # v3.3.0
+        with:
+          source: .
+          push: true
+          targets: rootfs,initramfs,go-initd,go-netd
+          vars: |
+              TAG=${{ needs.tag.outputs.tag }}
 
   release:
-    uses: stevezaluk-org/workflows/.github/workflows/goreleaser-release.yml@1705e9426d7d31b63de6a66652182f96f0214960
+    needs: [tag]
+    uses: stevezaluk-org/workflows/.github/workflows/goreleaser-release.yml@162069db5323a13646337233f13afa0f862a531f
+    with:
+      GH_CLIENT_ID: ${{ vars.GH_CLIENT_ID }}
+    secrets:
+      GH_PRIVATE_KEY: ${{ secrets.GH_PRIVATE_KEY }}

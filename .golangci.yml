@@ -1,0 +1,23 @@
+version: "2"
+
+linters:
+  enable:
+    - misspell
+    - dupl
+    - errname
+    - dogsled
+    - asciicheck
+    - contextcheck
+    - gosec
+    - noctx
+    - prealloc
+    - sloglint
+    - modernize
+    - goconst
+    - gocognit
+    - gocheckcompilerdirectives
+    - bidichk
+
+formatters:
+  enable:
+    - gofmt
