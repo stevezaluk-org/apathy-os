@@ -2,6 +2,23 @@ RELEASE ?= "release"
 
 DIST=$(shell pwd)/out/apathy-os
 
+comma := ,
+
+# Host specific QEMU settings. Any of these can be overridden, e.g. `make run QEMU_ACCEL=tcg`
+ifeq ($(shell uname -s),Darwin)
+QEMU_DISPLAY ?= cocoa
+# hvf can only run x86 guests on Intel Macs, so Apple Silicon falls back to (slow) emulation
+QEMU_ACCEL ?= hvf:tcg
+OVMF_CODE ?= $(shell brew --prefix)/share/qemu/edk2-x86_64-code.fd
+# QEMU 11.2 stopped shipping an x86 vars file. The firmware boots without one, so leave it unset
+OVMF_VARS ?=
+else
+QEMU_DISPLAY ?= gtk,show-tabs=on
+QEMU_ACCEL ?= kvm
+OVMF_CODE ?= /usr/share/OVMF/OVMF_CODE.fd
+OVMF_VARS ?= /usr/share/OVMF/OVMF_VARS.fd
+endif
+
 .PHONY: image
 image:
 	docker buildx bake image
@@ -31,16 +48,15 @@ toolchain:
 	docker buildx bake toolchain
 
 .PHONY: uefi
-uefi: # must have UEFI firmware installed. Only tested against Fedora
-	bash -c ' \
-		if [ ! -f "/usr/share/OVMF/OVMF_CODE.fd" ] || [ ! -f "/usr/share/OVMF/OVMF_VARS.fd" ]; then \
-			echo "[error] OVMF firmware files do not exist at: /usr/share/OVMF"; \
-			echo "Install them through your package manager"; \
-		else \
-			mkdir -p $(DIST)/uefi; \
-			cp /usr/share/OVMF/OVMF_CODE.fd $(DIST)/uefi; \
-			cp /usr/share/OVMF/OVMF_VARS.fd $(DIST)/uefi; \
-		fi'
+uefi: # must have UEFI firmware installed. Tested against Fedora, macOS uses the firmware bundled with Homebrew's QEMU
+	if [ ! -f "$(OVMF_CODE)" ] || { [ -n "$(OVMF_VARS)" ] && [ ! -f "$(OVMF_VARS)" ]; }; then \
+		echo "[error] UEFI firmware not found at: $(OVMF_CODE) $(OVMF_VARS)"; \
+		echo "Install it through your package manager, or set OVMF_CODE and OVMF_VARS"; \
+		exit 1; \
+	fi
+	mkdir -p $(DIST)/uefi
+	install -m 644 "$(OVMF_CODE)" $(DIST)/uefi/OVMF_CODE.fd
+	$(if $(OVMF_VARS),install -m 644 "$(OVMF_VARS)" $(DIST)/uefi/OVMF_VARS.fd)
 
 .PHONY: clean-uefi
 .SILENT:
@@ -49,10 +65,10 @@ uefi: # must have UEFI firmware installed. Only tested against Fedora
 .PHONY: run
 run: # must have QEMU installed
 	qemu-system-x86_64 \
-				-display gtk,show-tabs=on \
-				-machine type=q35,accel=kvm \
+				-display $(QEMU_DISPLAY) \
+				-machine type=q35,accel=$(QEMU_ACCEL) \
 				-drive if=pflash,format=raw,readonly=on,file=$(DIST)/uefi/OVMF_CODE.fd \
-				-drive if=pflash,format=raw,readonly=on,file=$(DIST)/uefi/OVMF_VARS.fd \
+				$(if $(OVMF_VARS),-drive if=pflash$(comma)format=raw$(comma)readonly=on$(comma)file=$(DIST)/uefi/OVMF_VARS.fd) \
 				-drive file=$(DIST)/image/disk.img,format=raw,if=virtio \
 				-m 2G \
 				-smp 1
