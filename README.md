@@ -44,22 +44,43 @@ A full apathy-os install contains multiple dependencies, libraries, and tools. H
    ```
 
 ### Running apathy-os in QEMU
-The `Makefile` at the root of the project directory provides a phony target for booting a disk image in QEMU. 
+The `Makefile` at the root of the project directory provides a phony target for booting a disk image in QEMU. You will need QEMU installed: on Linux through your distribution's package manager, and on macOS through [Homebrew](https://brew.sh):
+```sh
+brew install qemu
+```
+
+The `Makefile` picks its QEMU settings based on the host it runs on. Any of them can be overridden on the command line, e.g. `make run QEMU_ACCEL=tcg`:
+
+| Variable       | Linux                          | macOS                                             |
+| -------------- | ------------------------------ | ------------------------------------------------- |
+| `QEMU_DISPLAY` | `gtk,show-tabs=on`             | `cocoa`                                           |
+| `QEMU_ACCEL`   | `kvm`                          | `hvf:tcg`                                         |
+| `OVMF_CODE`    | `/usr/share/OVMF/OVMF_CODE.fd` | `$(brew --prefix)/share/qemu/edk2-x86_64-code.fd` |
+| `OVMF_VARS`    | `/usr/share/OVMF/OVMF_VARS.fd` | unset                                             |
 
 #### UEFI
-Apathy-OS does not support BIOS, so you must provide UEFI firmware to boot the image in QEMU. This is usually done using [OVMF](https://www.tianocore.org/tianocore-wiki.github.io/platforms-packages/platform-ports/ovmf.html). 
-
-If you are on Fedora, you can use the following commands to install OVMF:
+Apathy-OS does not support BIOS, so you must provide UEFI firmware to boot the image in QEMU. This is usually done using [OVMF](https://www.tianocore.org/tianocore-wiki.github.io/platforms-packages/platform-ports/ovmf.html). The following target copies the firmware that `OVMF_CODE` and `OVMF_VARS` point to into `out/apathy-os/uefi`, where `make run` looks for it:
 ```sh
 make uefi
 ```
 
-If you are on another distribution, please seek your distributions official installation guide and place the resulting firmware files under: `apathy-os/out/apathy-os/uefi`. QEMU looks for its UEFI Code and Vars files under `OVMF_CODE.fd` and `OVMF_VARS.fd` files in this directory.
+On Linux, install OVMF through your package manager first. This has only been tested on Fedora. If your distribution installs the firmware somewhere other than `/usr/share/OVMF`, point the `Makefile` at it:
+```sh
+make uefi OVMF_CODE=/path/to/OVMF_CODE.fd OVMF_VARS=/path/to/OVMF_VARS.fd
+```
+
+On macOS, Homebrew's QEMU already bundles the firmware, so there is nothing else to install. QEMU 11.2 stopped shipping an x86 vars file, so `OVMF_VARS` is left unset there and only the code file is used. The firmware boots without it.
 
 #### Booting the image
 After you have built your disk image, you can use the following target to start apathy-os in a virtual machine. Please be aware that while testing networking configuration is supported here, this virtual machine is not provided a TAP interface or anything similar, so network traffic will be restricted to QEMU's default networking configuration.
 ```sh
 make run
+```
+
+On an Apple Silicon Mac, QEMU prints the following when it starts. This is expected: `hvf` can only accelerate x86 guests on Intel Macs, so QEMU falls back to emulating the machine in software. It works, but booting is much slower than with KVM on Linux.
+```
+qemu-system-x86_64: invalid accelerator hvf
+qemu-system-x86_64: falling back to tcg
 ```
 
 ### Booting on a physical machine
